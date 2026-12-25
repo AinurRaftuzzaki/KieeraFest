@@ -18,7 +18,7 @@ export const registrationSchema = z.object({
     .optional()
     .or(z.literal('')),
   attendee_org: z.string().trim().max(120).optional().or(z.literal('')),
-  selected_session_ids: z.array(z.string().uuid()).default([]),
+  selected_session_ids: z.array(z.string().uuid()),
 });
 
 export const checkInSchema = z.object({

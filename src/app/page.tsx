@@ -1,69 +1,105 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { ArrowRight, QrCode, ShieldCheck, Ticket } from 'lucide-react';
+import { HeroSection } from '@/components/home/hero-section';
+import { EventCard } from '@/components/events/event-card';
+import { Button } from '@/components/ui/primitives';
+import { getFeaturedEvents, getPublishedEvents } from '@/lib/queries/events';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const [featuredEvents, allEvents] = await Promise.all([
+    getFeaturedEvents(),
+    getPublishedEvents({ sort: 'soonest' }),
+  ]);
+
+  const displayedEvents =
+    featuredEvents.length > 0 ? featuredEvents : allEvents.slice(0, 3);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div>
+      <HeroSection />
+
+      {/* Featured Events */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-indigo-600 uppercase">
+              Pilihan Editor
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Event Unggulan Mendatang
+            </h2>
+          </div>
+          <Link href="/events">
+            <Button variant="outline" size="sm">
+              Lihat Semua Event
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {displayedEvents.length === 0 ? (
+          <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+            <p className="text-sm font-medium text-slate-600">
+              Belum ada event yang dipublikasikan. Jalankan seed data atau buat
+              event baru dari dashboard panitia.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {displayedEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Value Props */}
+      <section className="border-t border-slate-200/80 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                <Ticket className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-slate-900">
+                Pilih Kursi Interaktif
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Denah kursi per zona dengan penguncian sementara di database
+                sehingga tidak pernah bentrok saat pendaftaran bersamaan.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                <QrCode className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-slate-900">
+                Tiket QR Digital Instan
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Setiap pendaftaran menghasilkan kode QR unik yang bisa disimpan,
+                dicetak, dan dipindai langsung di lokasi acara.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold text-slate-900">
+                Manajemen Panitia Terpadu
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Pantau okupansi kursi, kelola jadwal pembicara, ekspor daftar
+                peserta CSV, dan validasi check-in dalam satu dashboard.
+              </p>
+            </div>
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

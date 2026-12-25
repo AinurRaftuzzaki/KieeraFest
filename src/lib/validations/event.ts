@@ -4,7 +4,7 @@ export const eventCategoryEnum = z.enum([
   'Technology',
   'Design',
   'Business',
-  'Music & Arts',
+  'MusicAndArts',
   'Workshop',
 ]);
 
@@ -16,7 +16,7 @@ export const ticketTierSchema = z.object({
   description: z.string().trim().max(300).optional().nullable(),
   price_idr: z.number().int().min(0, 'Harga tidak boleh negatif'),
   quota: z.number().int().min(1, 'Kuota tiket minimal 1'),
-  benefits: z.array(z.string().trim().min(1)).default([]),
+  benefits: z.array(z.string().trim().min(1)),
 });
 
 export const eventSessionSchema = z
@@ -42,18 +42,23 @@ export const createEventSchema = z
     subtitle: z.string().trim().max(200).optional().nullable(),
     description: z.string().trim().min(20, 'Deskripsi minimal 20 karakter'),
     category: eventCategoryEnum,
-    status: eventStatusEnum.default('draft'),
-    is_featured: z.boolean().default(false),
-    cover_image_url: z.string().url('URL gambar tidak valid').optional().nullable().or(z.literal('')),
+    status: eventStatusEnum,
+    is_featured: z.boolean(),
+    cover_image_url: z
+      .string()
+      .url('URL gambar tidak valid')
+      .optional()
+      .nullable()
+      .or(z.literal('')),
     venue_name: z.string().trim().min(2, 'Nama lokasi wajib diisi').max(120),
     venue_address: z.string().trim().min(5, 'Alamat lengkap wajib diisi').max(250),
     city: z.string().trim().min(2, 'Kota wajib diisi').max(80),
     start_date: z.string().min(1, 'Tanggal mulai wajib diisi'),
     end_date: z.string().min(1, 'Tanggal selesai wajib diisi'),
     total_quota: z.number().int().min(1, 'Kuota minimal 1 peserta'),
-    has_seat_map: z.boolean().default(true),
+    has_seat_map: z.boolean(),
     tiers: z.array(ticketTierSchema).min(1, 'Minimal 1 kategori tiket'),
-    sessions: z.array(eventSessionSchema).default([]),
+    sessions: z.array(eventSessionSchema),
   })
   .refine((data) => new Date(data.end_date) >= new Date(data.start_date), {
     message: 'Tanggal selesai tidak boleh sebelum tanggal mulai',

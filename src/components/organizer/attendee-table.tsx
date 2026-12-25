@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Download, Search } from 'lucide-react';
+import { CheckCircle2, Download, Search } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { Badge, Button, Card, Input, Select } from '@/components/ui/primitives';
 import { formatCurrencyIDR, formatDateID } from '@/lib/utils';
@@ -9,6 +9,7 @@ import type { RegistrationStatus } from '@prisma/client';
 
 export interface AttendeeRow {
   id: string;
+  eventId: string;
   ticketCode: string;
   attendeeName: string;
   attendeeEmail: string;
@@ -31,6 +32,7 @@ export function AttendeeTable({ attendees, events }: AttendeeTableProps) {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [q, setQ] = useState(searchParams.get('q') ?? '');
+  const [checkingId, setCheckingId] = useState<string | null>(null);
 
   const eventId = searchParams.get('eventId') ?? 'all';
   const status = searchParams.get('status') ?? 'all';
@@ -50,6 +52,23 @@ export function AttendeeTable({ attendees, events }: AttendeeTableProps) {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     updateParam('q', q.trim());
+  }
+
+  async function handleManualCheckIn(row: AttendeeRow) {
+    setCheckingId(row.id);
+    try {
+      await fetch('/api/organizer/check-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event_id: row.eventId,
+          qr_token: row.ticketCode,
+        }),
+      });
+      router.refresh();
+    } finally {
+      setCheckingId(null);
+    }
   }
 
   const exportParams = new URLSearchParams();
@@ -127,13 +146,14 @@ export function AttendeeTable({ attendees, events }: AttendeeTableProps) {
                 <th className="px-4 py-3.5">Bayar</th>
                 <th className="px-4 py-3.5">Status</th>
                 <th className="px-4 py-3.5">Tanggal</th>
+                <th className="px-4 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {attendees.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-4 py-10 text-center text-sm text-slate-500"
                   >
                     Tidak ada peserta yang sesuai dengan filter saat ini.
@@ -183,6 +203,22 @@ export function AttendeeTable({ attendees, events }: AttendeeTableProps) {
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-500">
                       {formatDateID(row.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {row.status === 'confirmed' ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={checkingId === row.id}
+                          onClick={() => handleManualCheckIn(row)}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                          {checkingId === row.id ? 'Proses...' : 'Tandai Hadir'}
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
                     </td>
                   </tr>
                 ))

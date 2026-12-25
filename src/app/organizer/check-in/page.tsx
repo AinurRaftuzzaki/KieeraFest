@@ -4,8 +4,15 @@ import { getOrganizerEvents } from '@/lib/queries/organizer';
 
 export const dynamic = 'force-dynamic';
 
-export default async function OrganizerCheckInPage() {
+export default async function OrganizerCheckInPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const user = await requireRole('organizer');
+  const sp = await searchParams;
+  const initialEventId =
+    typeof sp.eventId === 'string' ? sp.eventId : undefined;
   const events = await getOrganizerEvents(user.id);
 
   return (
@@ -21,6 +28,7 @@ export default async function OrganizerCheckInPage() {
       </div>
 
       <QrScannerPanel
+        initialEventId={initialEventId}
         events={events.map((e) => ({
           id: e.id,
           title: e.title,

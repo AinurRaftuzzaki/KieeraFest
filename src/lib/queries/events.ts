@@ -6,7 +6,7 @@ export interface EventFilterParams {
   category?: string;
   city?: string;
   price?: 'all' | 'free' | 'paid';
-  dateRange?: 'all' | 'upcoming' | 'this_month' | 'next_30_days';
+  dateRange?: 'all' | 'ongoing' | 'upcoming' | 'this_month' | 'next_30_days';
   sort?: 'soonest' | 'popular' | 'price_asc' | 'price_desc';
 }
 
@@ -70,8 +70,11 @@ export async function getPublishedEvents(filters: EventFilterParams = {}) {
   }
 
   const now = new Date();
-  if (filters.dateRange === 'upcoming') {
-    where.startDate = { gte: now };
+  if (filters.dateRange === 'ongoing') {
+    where.startDate = { lte: now };
+    where.endDate = { gte: now };
+  } else if (filters.dateRange === 'upcoming') {
+    where.endDate = { gte: now };
   } else if (filters.dateRange === 'this_month') {
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
     where.startDate = { gte: now, lte: endOfMonth };

@@ -17,6 +17,7 @@ export interface EventCardData {
   venueName: string;
   city: string;
   startDate: Date;
+  endDate: Date;
   totalQuota: number;
   registeredCount: number;
   ticketTiers: Array<{ priceIdr: number }>;
@@ -30,6 +31,9 @@ export function EventCard({ event }: { event: EventCardData }) {
   const lowestPrice = event.ticketTiers[0]?.priceIdr ?? 0;
   const remainingQuota = Math.max(0, event.totalQuota - event.registeredCount);
   const isAlmostFull = remainingQuota > 0 && remainingQuota <= 10;
+  const now = new Date();
+  const isOngoing =
+    new Date(event.startDate) <= now && new Date(event.endDate) >= now;
 
   return (
     <Link href={`/events/${event.slug}`} className="group block h-full">
@@ -52,6 +56,7 @@ export function EventCard({ event }: { event: EventCardData }) {
             <Badge variant="slate">
               {CATEGORY_LABELS[event.category] ?? event.category}
             </Badge>
+            {isOngoing && <Badge variant="emerald">Sedang Berlangsung</Badge>}
             {event.isFeatured && <Badge variant="indigo">Unggulan</Badge>}
           </div>
           <div className="absolute right-3 bottom-3">

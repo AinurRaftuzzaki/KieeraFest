@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Edit3, Globe, FileText, Trash2 } from 'lucide-react';
+import { Edit3, FileText, Globe, QrCode, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/primitives';
 import type { EventStatus } from '@prisma/client';
 
@@ -73,6 +73,20 @@ export function OrganizerEventActions({
           </>
         )}
       </Button>
+
+      <Link href={`/organizer/attendees?eventId=${eventId}`}>
+        <Button type="button" variant="outline" size="sm">
+          <Users className="h-3.5 w-3.5" />
+          Peserta
+        </Button>
+      </Link>
+
+      <Link href={`/organizer/check-in?eventId=${eventId}`}>
+        <Button type="button" variant="outline" size="sm">
+          <QrCode className="h-3.5 w-3.5" />
+          Absen QR
+        </Button>
+      </Link>
 
       <Link href={`/organizer/events/${eventId}/edit`}>
         <Button type="button" variant="outline" size="sm">

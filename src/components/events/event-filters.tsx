@@ -160,6 +160,7 @@ export function EventFilters({ cities }: { cities: string[] }) {
               onChange={(e) => updateParam('dateRange', e.target.value)}
             >
               <option value="all">Semua Tanggal</option>
+              <option value="ongoing">Sedang Berlangsung</option>
               <option value="upcoming">Akan Datang</option>
               <option value="this_month">Bulan Ini</option>
               <option value="next_30_days">30 Hari ke Depan</option>

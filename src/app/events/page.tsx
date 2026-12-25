@@ -29,6 +29,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
     price:
       sp.price === 'free' || sp.price === 'paid' ? sp.price : 'all',
     dateRange:
+      sp.dateRange === 'ongoing' ||
       sp.dateRange === 'upcoming' ||
       sp.dateRange === 'this_month' ||
       sp.dateRange === 'next_30_days'

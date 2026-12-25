@@ -29,6 +29,7 @@ export default async function OrganizerAttendeesPage({
 
   const rows: AttendeeRow[] = attendees.map((a) => ({
     id: a.id,
+    eventId: a.event.id,
     ticketCode: a.ticketCode,
     attendeeName: a.attendeeName,
     attendeeEmail: a.attendeeEmail,

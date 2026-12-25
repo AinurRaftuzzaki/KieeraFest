@@ -36,11 +36,17 @@ interface LogItem {
 
 export function QrScannerPanel({
   events,
+  initialEventId,
 }: {
   events: Array<{ id: string; title: string; status: string }>;
+  initialEventId?: string;
 }) {
   const queryClient = useQueryClient();
-  const [selectedEventId, setSelectedEventId] = useState(events[0]?.id ?? '');
+  const [selectedEventId, setSelectedEventId] = useState(
+    initialEventId && events.some((e) => e.id === initialEventId)
+      ? initialEventId
+      : (events[0]?.id ?? '')
+  );
   const [manualCode, setManualCode] = useState('');
   const [scanning, setScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
